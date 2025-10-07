@@ -1,13 +1,19 @@
 import { useRef } from 'react'
-import { Upload, FileText, X, RotateCcw } from 'lucide-react'
+import { Upload, FileText, X, RotateCcw, CheckCircle } from 'lucide-react'
 
-const FileUploadSection = ({ uploadedFile, onFileUpload, onFileRemove }) => {
+const FileUploadSection = ({ uploadedFile, onFileUpload, onFileRemove, onNext }) => {
   const fileInputRef = useRef(null)
 
   const handleFileSelect = (event) => {
     const file = event.target.files[0]
     if (file) {
       onFileUpload(file)
+    }
+  }
+
+  const handleContinueToPolicy = () => {
+    if (uploadedFile && onNext) {
+      onNext()
     }
   }
 
@@ -41,11 +47,15 @@ const FileUploadSection = ({ uploadedFile, onFileUpload, onFileRemove }) => {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-      <h2 className="text-xl font-semibold text-black mb-4 flex items-center space-x-2">
-        <Upload className="h-5 w-5" />
-        <span>File Upload</span>
-      </h2>
+    <div className="max-w-2xl mx-auto">
+      <div className="bg-white rounded-lg shadow-lg p-8 border border-gray-200">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Upload className="w-8 h-8 text-blue-600" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Upload Object File</h2>
+          <p className="text-gray-600">Select your object file to begin the obfuscation process</p>
+        </div>
       
       {!uploadedFile ? (
         <div className="text-center">
@@ -89,23 +99,41 @@ const FileUploadSection = ({ uploadedFile, onFileUpload, onFileRemove }) => {
             </div>
           </div>
           
-          <button
-            onClick={handleUploadClick}
-            className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-xl transition-colors flex items-center justify-center space-x-2"
-          >
-            <RotateCcw className="h-4 w-4" />
-            <span>Replace File</span>
-          </button>
+          <div className="text-center space-y-4">
+            <p className="text-sm text-green-600 flex items-center justify-center space-x-2">
+              <CheckCircle className="h-4 w-4" />
+              <span>File uploaded successfully!</span>
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={handleContinueToPolicy}
+                className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-xl transition-colors shadow-lg hover:shadow-xl flex items-center justify-center space-x-2"
+              >
+                <CheckCircle className="h-4 w-4" />
+                <span>Continue to Policy</span>
+              </button>
+              
+              <button
+                onClick={handleUploadClick}
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-6 rounded-xl transition-colors flex items-center justify-center space-x-2"
+              >
+                <RotateCcw className="h-4 w-4" />
+                <span>Replace File</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
       
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".c,.cpp,.bc,.o,.obj"
-        onChange={handleFileSelect}
-        className="hidden"
-      />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".c,.cpp,.bc,.o,.obj"
+          onChange={handleFileSelect}
+          className="hidden"
+        />
+      </div>
     </div>
   )
 }

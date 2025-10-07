@@ -33,11 +33,15 @@ const ResultSection = ({ result, onReObfuscate, onReset }) => {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-      <h2 className="text-xl font-semibold text-black mb-4 flex items-center space-x-2">
-        <Target className="h-5 w-5" />
-        <span>Obfuscation Report Summary</span>
-      </h2>
+    <div className="max-w-4xl mx-auto">
+      <div className="bg-white rounded-lg shadow-lg p-8 border border-gray-200">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Target className="w-8 h-8 text-green-600" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Obfuscation Complete!</h2>
+          <p className="text-gray-600">Your file has been successfully obfuscated</p>
+        </div>
       
       {/* Warning Banner for High Overhead */}
       {result.overhead > 15 && (
@@ -161,6 +165,7 @@ const ResultSection = ({ result, onReObfuscate, onReset }) => {
         <p className="text-green-700 text-sm mt-1">
           Your file has been obfuscated and is ready for download. The obfuscation process has been completed with a security score of {result.obfuscationScore}/100.
         </p>
+        </div>
       </div>
     </div>
   )

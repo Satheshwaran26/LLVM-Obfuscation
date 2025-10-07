@@ -1,11 +1,13 @@
 import { useState } from 'react'
+import StepIndicator from './components/StepIndicator'
 import FileUploadSection from './components/FileUploadSection'
-import ObfuscationParameterSection from './components/ObfuscationParameterSection'
-import PolicyAndActionSection from './components/PolicyAndActionSection'
+import PolicyStep from './components/PolicyStep'
+import ParametersStep from './components/ParametersStep'
 import ProgressSection from './components/ProgressSection'
 import ResultSection from './components/ResultSection'
 
 function App() {
+  const [currentStep, setCurrentStep] = useState(1)
   const [uploadedFile, setUploadedFile] = useState(null)
   const [obfuscationParams, setObfuscationParams] = useState({
     level: 'Medium',
@@ -28,6 +30,14 @@ function App() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
 
+  const steps = [
+    { title: 'Upload File', description: 'Select your object file' },
+    { title: 'Policy', description: 'Accept usage policy' },
+    { title: 'Parameters', description: 'Configure settings' },
+    { title: 'Processing', description: 'Obfuscate file' },
+    { title: 'Results', description: 'Download results' }
+  ]
+
   const handleFileUpload = (file) => {
     setUploadedFile(file)
     setError(null)
@@ -44,6 +54,25 @@ function App() {
     }))
   }
 
+  const handleStepNext = (stepData) => {
+    if (stepData?.policyAccepted) {
+      setPolicyAccepted(true)
+    }
+    if (stepData?.obfuscationParams) {
+      setObfuscationParams(stepData.obfuscationParams)
+    }
+    if (stepData?.startObfuscation) {
+      // Start obfuscation process
+      handleObfuscate()
+      return
+    }
+    setCurrentStep(prev => prev + 1)
+  }
+
+  const handleStepBack = () => {
+    setCurrentStep(prev => Math.max(1, prev - 1))
+  }
+
   const handleObfuscate = async () => {
     if (!uploadedFile || !policyAccepted) return
     
@@ -53,6 +82,7 @@ function App() {
     setLogs(['Starting obfuscation process...'])
     setError(null)
     setResult(null)
+    setCurrentStep(4) // Move to processing step
 
     // Simulate the obfuscation process
     const stages = [
@@ -78,7 +108,7 @@ function App() {
 
     // Complete the process
     setProgress(100)
-    setCurrentStage('Completed ✅')
+    setCurrentStage('Completed')
     setLogs(prev => [...prev.slice(-5), `${new Date().toLocaleTimeString()}: Obfuscation completed successfully!`])
     
     // Generate mock result
@@ -96,9 +126,11 @@ function App() {
     })
     
     setIsProcessing(false)
+    setCurrentStep(5) // Move to results step
   }
 
   const handleReset = () => {
+    setCurrentStep(1)
     setUploadedFile(null)
     setObfuscationParams({
       level: 'Medium',
@@ -122,7 +154,55 @@ function App() {
     setError(null)
   }
 
-  const isFormValid = uploadedFile && policyAccepted
+  const renderCurrentStep = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <FileUploadSection 
+            uploadedFile={uploadedFile}
+            onFileUpload={handleFileUpload}
+            onFileRemove={handleFileRemove}
+            onNext={() => setCurrentStep(2)}
+          />
+        )
+      case 2:
+        return (
+          <PolicyStep 
+            onNext={handleStepNext}
+            onBack={handleStepBack}
+            uploadedFile={uploadedFile}
+          />
+        )
+      case 3:
+        return (
+          <ParametersStep 
+            params={obfuscationParams}
+            onParameterChange={handleParameterChange}
+            onNext={handleStepNext}
+            onBack={handleStepBack}
+            uploadedFile={uploadedFile}
+          />
+        )
+      case 4:
+        return (
+          <ProgressSection 
+            progress={progress}
+            currentStage={currentStage}
+            logs={logs}
+          />
+        )
+      case 5:
+        return (
+          <ResultSection 
+            result={result}
+            onReObfuscate={handleObfuscate}
+            onReset={handleReset}
+          />
+        )
+      default:
+        return null
+    }
+  }
 
   return (
     <div className="min-h-screen bg-white font-montserrat">
@@ -132,48 +212,10 @@ function App() {
           <p className="text-gray-600 text-lg">Secure your compiled code with advanced obfuscation techniques</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left Column */}
-          <div className="space-y-6">
-            <FileUploadSection 
-              uploadedFile={uploadedFile}
-              onFileUpload={handleFileUpload}
-              onFileRemove={handleFileRemove}
-            />
-            
-            <ObfuscationParameterSection 
-              params={obfuscationParams}
-              onParameterChange={handleParameterChange}
-            />
-            
-            <PolicyAndActionSection 
-              policyAccepted={policyAccepted}
-              onPolicyChange={setPolicyAccepted}
-              onObfuscate={handleObfuscate}
-              onReset={handleReset}
-              isFormValid={isFormValid}
-              isProcessing={isProcessing}
-            />
-          </div>
-
-          {/* Right Column */}
-          <div className="space-y-6">
-            {isProcessing && (
-              <ProgressSection 
-                progress={progress}
-                currentStage={currentStage}
-                logs={logs}
-              />
-            )}
-            
-            {result && (
-              <ResultSection 
-                result={result}
-                onReObfuscate={handleObfuscate}
-                onReset={handleReset}
-              />
-            )}
-          </div>
+        <StepIndicator currentStep={currentStep} steps={steps} />
+        
+        <div className="max-w-4xl mx-auto">
+          {renderCurrentStep()}
         </div>
       </div>
     </div>
