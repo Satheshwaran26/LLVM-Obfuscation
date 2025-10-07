@@ -1,226 +1,280 @@
-import { ChevronRight, Settings, Play, CheckCircle } from 'lucide-react'
+import React, { useState } from 'react'
+import { CheckCircle, Play, RotateCcw } from 'lucide-react'
 
-const ParametersStep = ({ params, onParameterChange, onNext, onBack, uploadedFile }) => {
-  const handleSliderChange = (param, value) => {
-    onParameterChange(param, parseFloat(value))
+const ParametersStep = ({ uploadedFile, onNext, onBack }) => {
+  const [parameters, setParameters] = useState({
+    // Basic Settings
+    targetPlatform: 'x86_64',
+    protectionLevel: 'standard',
+    performanceTolerance: 25,
+    
+    // LLVM Obfuscation
+    controlFlow: true,
+    instructionSubstitution: true,
+    stringEncryption: true,
+    
+    // Quantum-Resistant Settings
+    quantumAlgorithm: 'dilithium',
+    securityCategory: 'cat-3',
+    
+    // AI-Adversarial Protection
+    targetModels: ['chatgpt-4', 'claude-3', 'github-copilot'],
+    resistanceLevel: 'advanced',
+    
+    // Critical Infrastructure
+    complianceFramework: 'ntro',
+    classificationLevel: 'secret'
+  })
+
+  const handleParameterChange = (key, value) => {
+    setParameters(prev => ({
+      ...prev,
+      [key]: value
+    }))
   }
 
-  const handleNumberChange = (param, value) => {
-    onParameterChange(param, parseInt(value) || 0)
-  }
-
-  const handleCheckboxChange = (param, checked) => {
-    onParameterChange(param, checked)
-  }
-
-  const handleToggleAdvanced = () => {
-    onParameterChange('advancedSettings', !params.advancedSettings)
+  const handleModelToggle = (model) => {
+    setParameters(prev => ({
+      ...prev,
+      targetModels: prev.targetModels.includes(model)
+        ? prev.targetModels.filter(m => m !== model)
+        : [...prev.targetModels, model]
+    }))
   }
 
   const handleNext = () => {
-    onNext({ obfuscationParams: params, startObfuscation: true })
+    onNext({ startObfuscation: true })
+  }
+
+  // Calculate impact metrics
+  const getProtectionLevel = () => {
+    const levels = { minimal: 15, standard: 45, high: 75, maximum: 95 }
+    return levels[parameters.protectionLevel] || 45
+  }
+
+  const getPerformanceImpact = () => {
+    return parameters.performanceTolerance
+  }
+
+  const getCodeSizeIncrease = () => {
+    const base = 1.5
+    const protectionMultiplier = { minimal: 1.2, standard: 1.5, high: 2.0, maximum: 2.5 }
+    return (base * (protectionMultiplier[parameters.protectionLevel] || 1.5)).toFixed(1) + 'x'
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       <div className="bg-white rounded-lg shadow-lg p-8 border border-gray-200">
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Settings className="w-8 h-8 text-blue-600" />
+            <CheckCircle className="w-8 h-8 text-blue-600" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Obfuscation Parameters</h2>
-          <p className="text-gray-600">Configure your obfuscation settings</p>
-          {uploadedFile && (
-            <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-sm text-green-700 flex items-center justify-center space-x-2">
-                <CheckCircle className="h-4 w-4" />
-                <span>File ready: {uploadedFile.name}</span>
-              </p>
-            </div>
-          )}
+          <p className="text-gray-600">Configure advanced obfuscation settings for your object file</p>
         </div>
+
+        {/* Uploaded File Info */}
+        {uploadedFile && (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+            <div className="flex items-center space-x-2">
+              <CheckCircle className="h-5 w-5 text-green-600" />
+              <span className="text-green-800 font-medium">File Ready:</span>
+              <span className="text-green-700">{uploadedFile.name}</span>
+              <span className="text-green-600 text-sm">({(uploadedFile.size / 1024 / 1024).toFixed(2)} MB)</span>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Basic Settings */}
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-gray-900">Basic Settings</h3>
+            <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">Basic Settings</h3>
             
-            {/* Obfuscation Level */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Obfuscation Level
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Target Platform</label>
               <select
-                value={params.level}
-                onChange={(e) => onParameterChange('level', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                value={parameters.targetPlatform}
+                onChange={(e) => handleParameterChange('targetPlatform', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
-                <option value="Low">Low - Basic obfuscation</option>
-                <option value="Medium">Medium - Balanced security</option>
-                <option value="High">High - Maximum security</option>
+                <option value="x86_64">x86_64</option>
+                <option value="arm64">ARM64</option>
+                <option value="risc-v">RISC-V</option>
               </select>
             </div>
 
-            {/* Advanced Settings Toggle */}
             <div>
-              <button
-                onClick={handleToggleAdvanced}
-                className="flex items-center space-x-2 text-blue-600 hover:text-blue-800 font-medium"
+              <label className="block text-sm font-medium text-gray-700 mb-2">Protection Level</label>
+              <select
+                value={parameters.protectionLevel}
+                onChange={(e) => handleParameterChange('protectionLevel', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
-                <ChevronRight 
-                  className={`w-4 h-4 transition-transform ${params.advancedSettings ? 'rotate-90' : ''}`} 
-                />
-                <span>Advanced Settings</span>
-              </button>
+                <option value="minimal">Minimal (15%)</option>
+                <option value="standard">Standard (45%)</option>
+                <option value="high">High (75%)</option>
+                <option value="maximum">Maximum (95%)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Performance Tolerance: {parameters.performanceTolerance}%
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={parameters.performanceTolerance}
+                onChange={(e) => handleParameterChange('performanceTolerance', parseInt(e.target.value))}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+              />
             </div>
           </div>
 
-          {/* Advanced Settings Panel */}
+          {/* LLVM Obfuscation */}
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-gray-900">Advanced Configuration</h3>
+            <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">LLVM Obfuscation</h3>
             
-            {params.advancedSettings ? (
-              <div className="space-y-6 p-4 bg-gray-50 rounded-lg">
-                {/* Seed */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Seed: {params.seed}
-                  </label>
-                  <input
-                    type="number"
-                    value={params.seed}
-                    onChange={(e) => handleNumberChange('seed', e.target.value)}
-                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    min="1"
-                  />
-                </div>
+            <div className="space-y-4">
+              <label className="flex items-center space-x-3">
+                <input
+                  type="checkbox"
+                  checked={parameters.controlFlow}
+                  onChange={(e) => handleParameterChange('controlFlow', e.target.checked)}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                />
+                <span className="text-sm font-medium text-gray-700">Control Flow Obfuscation</span>
+              </label>
 
-                {/* Function Obfuscation */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Function Obfuscation: {params.functionObfuscation}%
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={params.functionObfuscation}
-                    onChange={(e) => handleSliderChange('functionObfuscation', e.target.value)}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
-                  />
-                  <div className="flex justify-between text-xs text-gray-500 mt-1">
-                    <span>0%</span>
-                    <span>100%</span>
-                  </div>
-                </div>
+              <label className="flex items-center space-x-3">
+                <input
+                  type="checkbox"
+                  checked={parameters.instructionSubstitution}
+                  onChange={(e) => handleParameterChange('instructionSubstitution', e.target.checked)}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                />
+                <span className="text-sm font-medium text-gray-700">Instruction Substitution</span>
+              </label>
 
-                {/* String Obfuscation */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    String Obfuscation: {params.stringObfuscation}%
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={params.stringObfuscation}
-                    onChange={(e) => handleSliderChange('stringObfuscation', e.target.value)}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
-                  />
-                  <div className="flex justify-between text-xs text-gray-500 mt-1">
-                    <span>0%</span>
-                    <span>100%</span>
-                  </div>
-                </div>
+              <label className="flex items-center space-x-3">
+                <input
+                  type="checkbox"
+                  checked={parameters.stringEncryption}
+                  onChange={(e) => handleParameterChange('stringEncryption', e.target.checked)}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                />
+                <span className="text-sm font-medium text-gray-700">String Encryption</span>
+              </label>
+            </div>
+          </div>
 
-                {/* Bogus Density */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Bogus Density: {params.bogusDensity}
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={params.bogusDensity}
-                    onChange={(e) => handleSliderChange('bogusDensity', e.target.value)}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
-                  />
-                  <div className="flex justify-between text-xs text-gray-500 mt-1">
-                    <span>0</span>
-                    <span>1</span>
-                  </div>
-                </div>
+          {/* Quantum-Resistant Settings */}
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">Quantum-Resistant Settings</h3>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Algorithm Selection</label>
+              <select
+                value={parameters.quantumAlgorithm}
+                onChange={(e) => handleParameterChange('quantumAlgorithm', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="crystals-kyber">CRYSTALS-Kyber</option>
+                <option value="dilithium">Dilithium</option>
+                <option value="sphincs">SPHINCS+</option>
+                <option value="falcon">FALCON</option>
+              </select>
+            </div>
 
-                {/* Cycles */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Cycles: {params.cycles}
-                  </label>
-                  <input
-                    type="number"
-                    value={params.cycles}
-                    onChange={(e) => handleNumberChange('cycles', e.target.value)}
-                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    min="1"
-                    max="10"
-                  />
-                </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Security Category</label>
+              <select
+                value={parameters.securityCategory}
+                onChange={(e) => handleParameterChange('securityCategory', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="cat-1">Category 1 (AES-128)</option>
+                <option value="cat-3">Category 3 (AES-192)</option>
+                <option value="cat-5">Category 5 (AES-256)</option>
+              </select>
+            </div>
+          </div>
 
-                {/* Checkboxes */}
-                <div className="space-y-3">
-                  <h4 className="font-medium text-gray-700">Obfuscation Techniques:</h4>
-                  
-                  <label className="flex items-center space-x-3">
+          {/* AI-Adversarial Protection */}
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">AI-Adversarial Protection</h3>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">Target Models</label>
+              <div className="space-y-2">
+                {[
+                  { value: 'chatgpt-4', label: 'ChatGPT-4' },
+                  { value: 'claude-3', label: 'Claude-3' },
+                  { value: 'github-copilot', label: 'GitHub Copilot' },
+                  { value: 'gemini-pro', label: 'Gemini Pro' }
+                ].map(model => (
+                  <label key={model.value} className="flex items-center space-x-3">
                     <input
                       type="checkbox"
-                      checked={params.stringEncryption}
-                      onChange={(e) => handleCheckboxChange('stringEncryption', e.target.checked)}
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                      checked={parameters.targetModels.includes(model.value)}
+                      onChange={() => handleModelToggle(model.value)}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700">String Encryption</span>
+                    <span className="text-sm font-medium text-gray-700">{model.label}</span>
                   </label>
-
-                  <label className="flex items-center space-x-3">
-                    <input
-                      type="checkbox"
-                      checked={params.bogusCode}
-                      onChange={(e) => handleCheckboxChange('bogusCode', e.target.checked)}
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm text-gray-700">Bogus Code</span>
-                  </label>
-
-                  <label className="flex items-center space-x-3">
-                    <input
-                      type="checkbox"
-                      checked={params.controlFlowFlattening}
-                      onChange={(e) => handleCheckboxChange('controlFlowFlattening', e.target.checked)}
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm text-gray-700">Control Flow Flattening</span>
-                  </label>
-
-                  <label className="flex items-center space-x-3">
-                    <input
-                      type="checkbox"
-                      checked={params.symbolStrip}
-                      onChange={(e) => handleCheckboxChange('symbolStrip', e.target.checked)}
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm text-gray-700">Symbol Strip</span>
-                  </label>
-                </div>
+                ))}
               </div>
-            ) : (
-              <div className="text-center py-8 text-gray-500">
-                <Settings className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <p>Click "Advanced Settings" to configure detailed parameters</p>
-              </div>
-            )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Resistance Level</label>
+              <select
+                value={parameters.resistanceLevel}
+                onChange={(e) => handleParameterChange('resistanceLevel', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="basic">Basic</option>
+                <option value="advanced">Advanced</option>
+                <option value="maximum">Maximum</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Critical Infrastructure */}
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">Critical Infrastructure</h3>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Compliance Framework</label>
+              <select
+                value={parameters.complianceFramework}
+                onChange={(e) => handleParameterChange('complianceFramework', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="ntro">NTRO</option>
+                <option value="nciipc">NCIIPC</option>
+                <option value="nist">NIST</option>
+                <option value="iso27001">ISO 27001</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Classification Level</label>
+              <select
+                value={parameters.classificationLevel}
+                onChange={(e) => handleParameterChange('classificationLevel', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="confidential">Confidential</option>
+                <option value="secret">Secret</option>
+                <option value="top-secret">Top Secret</option>
+              </select>
+            </div>
           </div>
         </div>
+
+      
 
         <div className="flex justify-between mt-8">
           <button
@@ -230,14 +284,14 @@ const ParametersStep = ({ params, onParameterChange, onNext, onBack, uploadedFil
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
             </svg>
-            <span>Back to Policy</span>
+            <span>Back to Upload</span>
           </button>
           
           <button
             onClick={handleNext}
             className="px-8 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center space-x-2"
           >
-            <Play className="w-5 h-5" />
+            <Play className="h-4 w-4" />
             <span>Start Obfuscation</span>
           </button>
         </div>

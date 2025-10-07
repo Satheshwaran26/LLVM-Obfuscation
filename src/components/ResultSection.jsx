@@ -43,22 +43,7 @@ const ResultSection = ({ result, onReObfuscate, onReset }) => {
           <p className="text-gray-600">Your file has been successfully obfuscated</p>
         </div>
       
-      {/* Warning Banner for High Overhead */}
-      {result.overhead > 15 && (
-        <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <div className="flex items-center space-x-2">
-            <AlertTriangle className="w-5 h-5 text-yellow-600" />
-            <span className="text-yellow-800 font-medium">
-              Warning: High performance overhead detected ({result.overhead}%)
-            </span>
-          </div>
-          <p className="text-yellow-700 text-sm mt-1">
-            The obfuscation process has resulted in a significant increase in file size. 
-            Consider adjusting your obfuscation parameters for better performance.
-          </p>
-        </div>
-      )}
-
+      
       {/* File Size Comparison */}
       <div className="mb-6">
         <h3 className="text-lg font-medium text-gray-900 mb-3">File Size Analysis</h3>
@@ -72,13 +57,7 @@ const ResultSection = ({ result, onReObfuscate, onReset }) => {
             <p className="text-xl font-semibold text-blue-900">{formatFileSize(result.fileSizeAfter)}</p>
           </div>
         </div>
-        <div className="mt-3 text-center">
-          <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-            result.overhead > 0 ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
-          }`}>
-            {result.overhead > 0 ? '+' : ''}{result.overhead}% size increase
-          </span>
-        </div>
+      
       </div>
 
       {/* Obfuscation Statistics */}

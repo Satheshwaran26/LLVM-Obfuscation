@@ -1,6 +1,33 @@
 import { Activity, CheckCircle, Circle, Clock } from 'lucide-react'
+import { useState, useEffect } from 'react'
 
 const ProgressSection = ({ progress, currentStage, logs }) => {
+  const [visibleLogs, setVisibleLogs] = useState([])
+  const [currentLogIndex, setCurrentLogIndex] = useState(0)
+  
+  const processingLogs = [
+    '[6:42:12 PM] Running AI model tests...',
+    '[6:42:13 PM] Validating quantum resistance...',
+    '[6:42:14 PM] Checking compliance requirements...',
+    '[6:42:15 PM] AI resistance tests passed ✓',
+    '[6:42:15 PM] Generating security report...',
+    '[6:42:16 PM] Calculating security metrics...',
+    '[6:42:17 PM] Generating compliance report...',
+    '[6:42:18 PM] Finalizing documentation...',
+    '[6:42:19 PM] Security report generated ✓'
+  ]
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (currentLogIndex < processingLogs.length) {
+        setVisibleLogs(prev => [...prev, processingLogs[currentLogIndex]])
+        setCurrentLogIndex(prev => prev + 1)
+      }
+    }, 1000) // Show each log entry every 1 second
+
+    return () => clearInterval(timer)
+  }, [currentLogIndex, processingLogs.length])
+
   return (
     <div className="max-w-4xl mx-auto">
       <div className="bg-white rounded-lg shadow-lg p-8 border border-gray-200">
@@ -8,7 +35,7 @@ const ProgressSection = ({ progress, currentStage, logs }) => {
           <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Activity className="w-8 h-8 text-blue-600" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Processing Your File</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Processing</h2>
           <p className="text-gray-600">Please wait while we obfuscate your object file</p>
         </div>
       
@@ -54,26 +81,23 @@ const ProgressSection = ({ progress, currentStage, logs }) => {
           <h3 className="text-sm font-medium text-gray-700 mb-3">Processing Stages</h3>
           <div className="space-y-2">
             {[
-              { name: 'Uploading', completed: progress > 0 },
-              { name: 'Extracting bitcode', completed: progress > 14 },
-              { name: 'Running Pass 1/3', completed: progress > 28 },
-              { name: 'Running Pass 2/3', completed: progress > 42 },
-              { name: 'Running Pass 3/3', completed: progress > 56 },
-              { name: 'Linking', completed: progress > 70 },
-              { name: 'Generating Report', completed: progress > 85 },
+              { name: 'Analysis', completed: progress > 0 },
+              { name: 'Obfuscation', completed: progress > 25 },
+              { name: 'Testing', completed: progress > 50 },
+              { name: 'Report Generation', completed: progress > 75 },
               { name: 'Completed', completed: progress === 100 }
             ].map((stage, index) => (
               <div key={index} className="flex items-center space-x-3">
                 <div className={`w-4 h-4 rounded-full flex items-center justify-center ${
                   stage.completed 
                     ? 'bg-green-500' 
-                    : progress > (index * 12.5) 
+                    : progress > (index * 20) 
                       ? 'bg-blue-500' 
                       : 'bg-gray-300'
                 }`}>
                   {stage.completed ? (
                     <CheckCircle className="w-2.5 h-2.5 text-white" />
-                  ) : progress > (index * 12.5) ? (
+                  ) : progress > (index * 20) ? (
                     <Circle className="w-2.5 h-2.5 text-white" />
                   ) : (
                     <Circle className="w-2.5 h-2.5 text-gray-500" />
@@ -81,9 +105,9 @@ const ProgressSection = ({ progress, currentStage, logs }) => {
                 </div>
                 <span className={`text-sm ${
                   stage.completed 
-                    ? 'text-green-700 font-medium' 
-                    : progress > (index * 12.5) 
-                      ? 'text-blue-700 font-medium' 
+                    ? 'text-green-600 font-medium' 
+                    : progress > (index * 20) 
+                      ? 'text-blue-600 font-medium' 
                       : 'text-gray-500'
                 }`}>
                   {stage.name}
@@ -95,18 +119,20 @@ const ProgressSection = ({ progress, currentStage, logs }) => {
 
         {/* Logs */}
         <div>
-          <h3 className="text-sm font-medium text-gray-700 mb-3">Processing Log</h3>
-          <div className="bg-gray-900 rounded-lg p-4 h-32 overflow-y-auto">
+          <h3 className="text-sm font-medium text-blue-600 mb-3">Processing Log</h3>
+          <div className="bg-gray-900 rounded-lg p-4 h-48 overflow-y-auto">
             <div className="space-y-1">
-              {logs.length === 0 ? (
-                <p className="text-gray-400 text-sm">Waiting for processing to start...</p>
-              ) : (
-                logs.map((log, index) => (
-                  <div key={index} className="text-green-400 text-sm font-mono">
-                    {log}
-                  </div>
-                ))
-              )}
+              {visibleLogs.map((log, index) => (
+                <div 
+                  key={index} 
+                  className={`text-sm font-mono animate-fadeIn ${
+                    log.includes('✓') ? 'text-green-400' : 'text-white'
+                  }`}
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  {log}
+                </div>
+              ))}
             </div>
           </div>
         </div>

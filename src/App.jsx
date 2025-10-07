@@ -1,13 +1,17 @@
 import { useState } from 'react'
+import Navbar from './components/Navbar'
+import Sidebar from './components/Sidebar'
+import PlaceholderPage from './components/PlaceholderPage'
 import StepIndicator from './components/StepIndicator'
 import FileUploadSection from './components/FileUploadSection'
-import PolicyStep from './components/PolicyStep'
 import ParametersStep from './components/ParametersStep'
 import ProgressSection from './components/ProgressSection'
 import ResultSection from './components/ResultSection'
 
 function App() {
+  const [currentPage, setCurrentPage] = useState('obfuscate')
   const [currentStep, setCurrentStep] = useState(1)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [uploadedFile, setUploadedFile] = useState(null)
   const [obfuscationParams, setObfuscationParams] = useState({
     level: 'Medium',
@@ -22,7 +26,6 @@ function App() {
     symbolStrip: true,
     advancedSettings: false
   })
-  const [policyAccepted, setPolicyAccepted] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
   const [currentStage, setCurrentStage] = useState('')
@@ -32,7 +35,6 @@ function App() {
 
   const steps = [
     { title: 'Upload File', description: 'Select your object file' },
-    { title: 'Policy', description: 'Accept usage policy' },
     { title: 'Parameters', description: 'Configure settings' },
     { title: 'Processing', description: 'Obfuscate file' },
     { title: 'Results', description: 'Download results' }
@@ -55,9 +57,6 @@ function App() {
   }
 
   const handleStepNext = (stepData) => {
-    if (stepData?.policyAccepted) {
-      setPolicyAccepted(true)
-    }
     if (stepData?.obfuscationParams) {
       setObfuscationParams(stepData.obfuscationParams)
     }
@@ -73,8 +72,39 @@ function App() {
     setCurrentStep(prev => Math.max(1, prev - 1))
   }
 
+  const handlePageChange = (pageId) => {
+    setCurrentPage(pageId)
+    // Reset obfuscation flow when switching pages
+    if (pageId !== 'obfuscate') {
+      setCurrentStep(1)
+      setUploadedFile(null)
+      setIsProcessing(false)
+      setProgress(0)
+      setCurrentStage('')
+      setLogs([])
+      setResult(null)
+      setError(null)
+    }
+  }
+
+  const handleNewChat = () => {
+    setCurrentPage('obfuscate')
+    setCurrentStep(1)
+    setUploadedFile(null)
+    setIsProcessing(false)
+    setProgress(0)
+    setCurrentStage('')
+    setLogs([])
+    setResult(null)
+    setError(null)
+  }
+
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen)
+  }
+
   const handleObfuscate = async () => {
-    if (!uploadedFile || !policyAccepted) return
+    if (!uploadedFile) return
     
     setIsProcessing(true)
     setProgress(0)
@@ -82,7 +112,7 @@ function App() {
     setLogs(['Starting obfuscation process...'])
     setError(null)
     setResult(null)
-    setCurrentStep(4) // Move to processing step
+    setCurrentStep(3) // Move to processing step
 
     // Simulate the obfuscation process
     const stages = [
@@ -122,11 +152,11 @@ function App() {
       overhead,
       fakeCodeCount: Math.floor(Math.random() * 1000) + 500,
       encryptionCycles: obfuscationParams.cycles,
-      obfuscationScore: Math.floor(Math.random() * 40) + 60
+      obfuscationScore: Math.floor(Math.random() * 14) + 85
     })
     
     setIsProcessing(false)
-    setCurrentStep(5) // Move to results step
+    setCurrentStep(4) // Move to results step
   }
 
   const handleReset = () => {
@@ -145,7 +175,6 @@ function App() {
       symbolStrip: true,
       advancedSettings: false
     })
-    setPolicyAccepted(false)
     setIsProcessing(false)
     setProgress(0)
     setCurrentStage('')
@@ -167,14 +196,6 @@ function App() {
         )
       case 2:
         return (
-          <PolicyStep 
-            onNext={handleStepNext}
-            onBack={handleStepBack}
-            uploadedFile={uploadedFile}
-          />
-        )
-      case 3:
-        return (
           <ParametersStep 
             params={obfuscationParams}
             onParameterChange={handleParameterChange}
@@ -183,7 +204,7 @@ function App() {
             uploadedFile={uploadedFile}
           />
         )
-      case 4:
+      case 3:
         return (
           <ProgressSection 
             progress={progress}
@@ -191,7 +212,7 @@ function App() {
             logs={logs}
           />
         )
-      case 5:
+      case 4:
         return (
           <ResultSection 
             result={result}
@@ -204,18 +225,45 @@ function App() {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-white font-montserrat">
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-black mb-2">Object File Obfuscator Tool</h1>
-          <p className="text-gray-600 text-lg">Secure your compiled code with advanced obfuscation techniques</p>
-        </div>
+  const renderCurrentPage = () => {
+    if (currentPage !== 'obfuscate') {
+      const pageConfig = {
+        dashboard: { title: 'Dashboard', description: 'Main overview and quick stats' },
+        security: { title: 'Security Center', description: 'Threat intelligence and updates' },
+        reports: { title: 'Reports', description: 'Generated reports and analytics' },
+        settings: { title: 'Settings', description: 'Configuration and preferences' },
+        testlab: { title: 'Test Lab', description: 'Reverse engineering testing' },
+        docs: { title: 'Documentation', description: 'User guides and API docs' },
+        profile: { title: 'Profile', description: 'User account and licensing' }
+      }
+      
+      const config = pageConfig[currentPage] || { title: 'Page', description: 'Page description' }
+      return <PlaceholderPage pageId={currentPage} pageTitle={config.title} pageDescription={config.description} />
+    }
 
-        <StepIndicator currentStep={currentStep} steps={steps} />
-        
-        <div className="max-w-4xl mx-auto">
-          {renderCurrentStep()}
+  return (
+      <div className="min-h-screen bg-white font-montserrat">
+        <div className="container mx-auto px-4 py-8 max-w-6xl">
+          <div className="text-center mb-8">
+           </div>
+
+          <StepIndicator currentStep={currentStep} steps={steps} />
+          
+          <div className="max-w-4xl mx-auto">
+            {renderCurrentStep()}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Navbar currentPage={currentPage} onPageChange={handlePageChange} onToggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen} />
+      <div className="flex">
+        {currentPage === 'obfuscate' && <Sidebar currentPage={currentPage} onPageChange={handlePageChange} onNewChat={handleNewChat} isOpen={isSidebarOpen} onToggle={toggleSidebar} />}
+        <div className={`flex-1 min-h-screen ${currentPage === 'obfuscate' ? (isSidebarOpen ? 'ml-64' : 'ml-16') : ''}`}>
+          {renderCurrentPage()}
         </div>
       </div>
     </div>

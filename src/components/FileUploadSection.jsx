@@ -63,7 +63,7 @@ const FileUploadSection = ({ uploadedFile, onFileUpload, onFileRemove, onNext })
             <div className="text-gray-500 mb-4">
               <Upload className="mx-auto h-12 w-12" />
             </div>
-            <p className="text-lg font-medium text-gray-700 mb-2">Upload Object File</p>
+            <p className="text-lg font-medium text-gray-700 mb-2">Upload Object File(s)</p>
             <p className="text-sm text-gray-500 mb-4">Supports .c, .cpp, .bc, .o, .obj files</p>
             <button
               onClick={handleUploadClick}
@@ -111,7 +111,7 @@ const FileUploadSection = ({ uploadedFile, onFileUpload, onFileRemove, onNext })
                 className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-xl transition-colors shadow-lg hover:shadow-xl flex items-center justify-center space-x-2"
               >
                 <CheckCircle className="h-4 w-4" />
-                <span>Continue to Policy</span>
+                <span>Continue to Parameters                </span>
               </button>
               
               <button
